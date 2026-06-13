@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedSwap BD — Medical Equipment Marketplace for Students</title>
+<style>
+  :root{
+    --teal:#0d7a6b; --teal-dark:#085c50; --teal-light:#e6f4f1;
+    --amber:#b45309; --amber-bg:#fef3c7;
+    --red:#b91c1c; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f7faf9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--bg);color:var(--ink)}
+  header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .nav{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{font-size:1.3rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  .logo span{background:#fff;color:var(--teal);border-radius:8px;padding:2px 8px;font-size:1.1rem}
+  .nav .spacer{flex:1}
+  .btn{border:none;border-radius:8px;padding:9px 16px;font-size:.92rem;font-weight:600;cursor:pointer;transition:.15s}
+  .btn-primary{background:#fff;color:var(--teal)}
+  .btn-primary:hover{background:var(--teal-light)}
+  .btn-accent{background:#f59e0b;color:#3b2300}
+  .btn-accent:hover{background:#fbbf24}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-teal:hover{background:var(--teal-dark)}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12)}
+  .btn-danger{background:var(--red);color:#fff}
+  .safety-banner{background:var(--amber-bg);color:var(--amber);padding:10px 16px;text-align:center;font-size:.9rem;font-weight:600;border-bottom:1px solid #fde68a}
+  .hero{background:linear-gradient(135deg,var(--teal) 0%,#0a9e8a 100%);color:#fff;text-align:center;padding:48px 16px}
+  .hero h1{font-size:2rem;margin-bottom:10px}
+  .hero p{opacity:.92;max-width:640px;margin:0 auto 20px;line-height:1.6}
+  .hero .free-tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 18px;font-size:.85rem;margin-bottom:14px}
+  main{max-width:1100px;margin:0 auto;padding:24px 16px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .filters input,.filters select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;background:#fff}
+  .filters input{flex:1;min-width:180px}
+  .tabs{display:flex;gap:8px;margin-bottom:18px}
+  .tab{padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.9rem;font-weight:600;color:var(--muted)}
+  .tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(13,122,107,.12)}
+  .card .thumb{height:150px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--teal-light);position:relative}
+  .photo-count{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:.72rem;border-radius:6px;padding:2px 7px}
+  .expiry{position:absolute;top:8px;left:8px;background:#fff;color:var(--amber);font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid #fde68a}
+  .sold-stamp{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+  .sold-stamp b{background:var(--red);color:#fff;padding:4px 22px;border-radius:6px;transform:rotate(-8deg);letter-spacing:2px}
+  .card .body{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:5px}
+  .card h3{font-size:1rem}
+  .price{color:var(--teal);font-weight:700;font-size:1.05rem}
+  .meta{font-size:.8rem;color:var(--muted)}
+  .badge{display:inline-block;background:var(--teal-light);color:var(--teal);font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 8px;margin-right:4px}
+  .review-box{background:var(--teal-light);border-radius:8px;padding:8px 10px;font-size:.82rem;color:var(--teal-dark);margin-top:4px}
+  .stars{color:#f59e0b}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:24px 12px;overflow-y:auto}
+  .overlay.open{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:26px;position:relative;margin:auto}
+  .modal .close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted)}
+  .modal h2{margin-bottom:14px;color:var(--teal-dark)}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:.92rem}
+  .field textarea{min-height:80px;resize:vertical}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:3px}
+  .err{color:var(--red);font-size:.82rem;margin-top:4px;display:none}
+  .photos-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .photos-row .ph{width:74px;height:74px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer}
+  .photos-row .ph img{width:100%;height:100%;object-fit:cover}
+  .photos-row .ph-cover{outline:3px solid var(--teal)}
+  .cover-tag{position:absolute;bottom:2px;left:2px;background:var(--teal);color:#fff;font-size:.6rem;border-radius:4px;padding:1px 5px;font-weight:700}
+  .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .safety-card{background:var(--amber-bg);border:1px solid #fde68a;border-radius:10px;padding:14px;font-size:.86rem;line-height:1.65;color:#78350f;margin:14px 0}
+  .safety-card b{display:block;margin-bottom:6px}
+  .safety-card ul{padding-left:18px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;margin:12px 0}
+  .check input{margin-top:3px}
+  .detail-photos{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .detail-photos .ph{flex:1 1 30%;min-width:90px;height:110px;border-radius:10px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:2.4rem;overflow:hidden}
+  .detail-photos .ph img{width:100%;height:100%;object-fit:cover}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:.92rem;margin-bottom:14px}
+  .kv dt{color:var(--muted);font-weight:600}
+  .contact-locked{background:var(--teal-light);border:1px dashed var(--teal);border-radius:10px;padding:14px;text-align:center;font-size:.9rem}
+  footer{background:var(--ink);color:#d1d5db;margin-top:48px;padding:32px 16px;font-size:.85rem;line-height:1.7}
+  footer .inner{max-width:1100px;margin:0 auto}
+  footer h4{color:#fff;margin-bottom:8px}
+  .disclaimer{background:#374151;border-radius:10px;padding:14px;margin-top:14px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--teal-dark);color:#fff;padding:12px 22px;border-radius:10px;font-size:.9rem;display:none;z-index:200;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  /* side to-let ad spaces */
+  .side-ad{position:fixed;top:50%;transform:translateY(-50%);width:120px;min-height:300px;background:#fff;border:2px dashed var(--teal);border-radius:12px;padding:14px 10px;text-align:center;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .side-ad.left{left:12px}
+  .side-ad.right{right:12px}
+  .side-ad .tolet{background:var(--amber-bg);color:var(--amber);font-weight:800;font-size:.9rem;letter-spacing:1px;border:1px solid #fde68a;border-radius:6px;padding:4px 10px}
+  .side-ad p{font-size:.72rem;color:var(--muted);line-height:1.5}
+  .side-ad a{font-size:.72rem;color:var(--teal);font-weight:700;text-decoration:none;word-break:break-all}
+  @media(max-width:1400px){.side-ad{display:none}}
+  @media(max-width:600px){
+    .hero h1{font-size:1.5rem}
+    .hero{padding:32px 14px}
+    .kv{grid-template-columns:100px 1fr}
+    .nav{gap:8px;padding:10px 12px}
+    .btn{padding:8px 12px;font-size:.84rem}
+    .modal{padding:20px 16px}
+    .safety-banner{font-size:.8rem}
+    .grid{grid-template-columns:1fr 1fr;gap:12px}
+    .card .thumb{height:120px}
+  }
+  @media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo"><span>⚕</span> MedSwap <b style="color:#a7f3d0">BD</b></div>
+    <div class="spacer"></div>
+    <span id="userChip" style="display:none;font-size:.88rem;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:99px"></span>
+    <button class="btn btn-ghost" id="msgBtn" style="display:none" onclick="openInbox()">💬 Messages <span id="msgCount"></span></button>
+    <button class="btn btn-ghost" id="loginBtn" onclick="openModal('authModal')">Login / Sign up</button>
+    <button class="btn btn-ghost" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+    <button class="btn btn-accent" onclick="startPost()">+ Post an Ad</button>
+  </div>
+</header>
+
+<div class="safety-banner">⚠️ Always meet in a <b>public place</b>, inspect the product <b>before paying</b>, and verify everything yourself. We only connect students — every transaction is your own responsibility.</div>
+
+<section class="hero">
+  <div class="free-tag">🇧🇩 100% Free · Non-profit · By students, for students</div>
+  <h1>Buy &amp; Sell Used Medical Equipment</h1>
+  <p>Bone sets, stethoscopes, diagnostic sets, BP machines and more — directly between Bangladeshi medical students. Browse freely without an account. Create a free account only when you want to post or message a seller.</p>
+  <button class="btn btn-primary" onclick="document.getElementById('listings').scrollIntoView({behavior:'smooth'})">Browse Listings ↓</button>
+</section>
+
+<!-- SIDE TO-LET AD SPACES (visible on wide screens only) -->
+<aside class="side-ad left">
+  <span class="tolet">TO-LET</span>
+  <p>📢 এই জায়গাটি বিজ্ঞাপনের জন্য খালি আছে</p>
+  <p>This ad space is available. Support our free student platform!</p>
+  <a href="mailto:istiak.uw@gmail.com">Contact us</a>
+</aside>
+<aside class="side-ad right">
+  <span class="tolet">TO-LET</span>
+  <p>📢 এই জায়গাটি বিজ্ঞাপনের জন্য খালি আছে</p>
+  <p>This ad space is available. Support our free student platform!</p>
+  <a href="mailto:istiak.uw@gmail.com">Contact us</a>
+</aside>
+
+<main id="listings">
+  <div class="tabs">
+    <button class="tab active" id="tabActive" onclick="setTab('active')">🟢 Available</button>
+    <button class="tab" id="tabSold" onclick="setTab('sold')">📦 Sold Archive &amp; Reviews</button>
+  </div>
+  <div class="filters">
+    <input id="q" placeholder="🔍 Search e.g. stethoscope, bones..." oninput="render()">
+    <select id="fCat" onchange="render()">
+      <option value="">All categories</option>
+      <option>Bones Set</option><option>Stethoscope</option><option>Diagnostic Set</option>
+      <option>BP Machine</option><option>Books & Atlas</option><option>Other</option>
+    </select>
+    <select id="fDist" onchange="render()">
+      <option value="">All districts</option>
+      <option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Khulna</option>
+      <option>Sylhet</option><option>Mymensingh</option><option>Barishal</option><option>Rangpur</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No listings match your search.</div>
+</main>
+
+<footer>
+  <div class="inner">
+    <h4>MedSwap BD — a free helper platform</h4>
+    <p>We are a non-profit notice-board run by students. We never handle money, delivery, or products, and we earn nothing from any sale.</p>
+    <div class="disclaimer">
+      <b>⚠️ Disclaimer &amp; Safety:</b> MedSwap BD only connects buyers and sellers. We do not verify products or users. <b>Checking the product is the buyer's own responsibility.</b> Always meet in a publicly safe place (campus, library, hospital gate — in daylight), inspect carefully before paying, bring a friend if possible, and never pay in advance. Posts expire automatically after 30 days. Report suspicious posts immediately.
+    </div>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="authModal"><div class="modal">
+  <button class="close" onclick="closeModal('authModal')">✕</button>
+  <h2>Create a free account</h2>
+  <p class="hint" style="margin-bottom:14px">Required for posting ads or messaging sellers. Browsing is always free without an account.</p>
+  <div class="field"><label>Full name</label><input id="auName" placeholder="e.g. Rahim Uddin"></div>
+  <div class="field"><label>Email</label><input id="auEmail" type="email" placeholder="you@example.com"></div>
+  <div class="field"><label>Medical college</label><input id="auCollege" placeholder="e.g. Dhaka Medical College"></div>
+  <div class="field"><label>District</label><select id="auDist"><option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Khulna</option><option>Sylhet</option><option>Mymensingh</option><option>Barishal</option><option>Rangpur</option></select></div>
+  <div class="err" id="auErr">Please fill in your name and a valid email.</div>
+  <button class="btn btn-teal" style="width:100%" onclick="signup()">Sign up / Login</button>
+</div></div>
+
+<!-- POST AD MODAL -->
+<div class="overlay" id="postModal"><div class="modal">
+  <button class="close" onclick="closeModal('postModal')">✕</button>
+  <h2>Post an Ad</h2>
+  <div class="field"><label>Title</label><input id="pTitle" placeholder="e.g. Half Bones Set (Original)"></div>
+  <div class="field"><label>Category</label><select id="pCat"><option>Bones Set</option><option>Stethoscope</option><option>Diagnostic Set</option><option>BP Machine</option><option>Books & Atlas</option><option>Other</option></select></div>
+  <div class="field"><label>Price (৳)</label><input id="pPrice" type="number" placeholder="e.g. 8000"></div>
+  <div class="field"><label>Condition</label><select id="pCond"><option>Like New</option><option>Good</option><option>Fair</option></select></div>
+  <div class="field"><label>Location (district)</label><select id="pDist"><option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Khulna</option><option>Sylhet</option><option>Mymensingh</option><option>Barishal</option><option>Rangpur</option></select>
+    <p class="hint">Buyers can filter by district — same-region exchanges are easier and safer, but not mandatory.</p></div>
+  <div class="field"><label>Description</label><textarea id="pDesc" placeholder="Details, what's included, any defects (be honest!)"></textarea></div>
+  <div class="field"><label>Photos — minimum 3 required</label>
+    <input id="pPhotos" type="file" accept="image/*" multiple onchange="photoPreview()">
+    <div class="photos-row" id="phRow"></div>
+    <div class="err" id="phErr">At least 3 photos are required so buyers can judge the product honestly.</div>
+  </div>
+  <div class="safety-card"><b>📋 Seller safety rules</b>
+    <ul>
+      <li>Meet in a public, busy place — campus, library, hospital gate (daylight).</li>
+      <li>Let the buyer inspect everything before payment.</li>
+      <li>Never share your home address. Bring a friend if possible.</li>
+    </ul>
+  </div>
+  <label class="check"><input type="checkbox" id="pAgree"> I confirm my photos and description are honest, and I agree to meet only in publicly safe places. I understand MedSwap BD is only a helper and takes no responsibility.</label>
+  <div class="err" id="pErr">Please complete all fields and tick the agreement.</div>
+  <button class="btn btn-teal" style="width:100%" onclick="submitPost()">Publish Ad (live for 30 days)</button>
+</div></div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detailModal"><div class="modal" id="detailBody"></div></div>
+
+<!-- SAFETY POPUP (before first message) -->
+<div class="overlay" id="safetyModal"><div class="modal">
+  <button class="close" onclick="closeModal('safetyModal')">✕</button>
+  <h2>🛡️ Before you message the seller</h2>
+  <div class="safety-card"><b>Buyer checklist — your own responsibility:</b>
+    <ul>
+      <li><b>Meet only in a publicly safe place</b> — campus, library, hospital gate, in daylight.</li>
+      <li><b>Inspect carefully before paying:</b> count bone set pieces, test stethoscope sound, test otoscope/ophthalmoscope light &amp; batteries.</li>
+      <li>Bring a friend. Never go to private homes or isolated places.</li>
+      <li>Pay <b>only after</b> inspection. Never send advance payment.</li>
+      <li>We are just a helper platform — checking the product and the person is <b>your responsibility</b>.</li>
+    </ul>
+  </div>
+  <button class="btn btn-teal" style="width:100%" onclick="ackSafety()">I understand — continue to messaging</button>
+</div></div>
+
+<!-- MARK SOLD / REVIEW MODAL -->
+<div class="overlay" id="soldModal"><div class="modal">
+  <button class="close" onclick="closeModal('soldModal')">✕</button>
+  <h2>Mark as Sold</h2>
+  <p class="hint" style="margin-bottom:12px">The post will be archived with your review. This builds trust for the whole community.</p>
+  <div class="field"><label>How was the exchange? (rating)</label>
+    <select id="rStars"><option value="5">★★★★★ Excellent</option><option value="4">★★★★ Good</option><option value="3">★★★ Okay</option><option value="2">★★ Poor</option><option value="1">★ Bad</option></select></div>
+  <div class="field"><label>Short review</label><textarea id="rText" placeholder="e.g. Smooth exchange at DMC gate. Buyer was polite and on time."></textarea></div>
+  <button class="btn btn-teal" style="width:100%" onclick="confirmSold()">Archive with Review</button>
+</div></div>
+
+<!-- INBOX MODAL -->
+<div class="overlay" id="inboxModal"><div class="modal" id="inboxBody"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- demo state (in production this lives in a database e.g. Supabase) ----------
+let user = null;
+let safetyAcked = false;
+let tab = 'active';
+let pendingSoldId = null;
+let pendingDetailId = null;
+// messages: each = {listingId, from, to, text, time}
+let messages = [];
+
+const EMOJI = {'Bones Set':'🦴','Stethoscope':'🩺','Diagnostic Set':'🔦','BP Machine':'🩹','Books & Atlas':'📚','Other':'🧰'};
+
+let listings = [
+  {id:1,title:'Full Bones Set (Original, Complete)',cat:'Bones Set',price:14500,cond:'Good',dist:'Dhaka',college:'Dhaka Medical College',seller:'Tanvir A.',desc:'Complete original bone set, all pieces present. Used for 1st & 2nd year. Skull in excellent condition.',photos:4,days:22,sold:false},
+  {id:2,title:'Littmann Classic III Stethoscope',cat:'Stethoscope',price:9000,cond:'Like New',dist:'Chattogram',college:'Chattogram Medical College',seller:'Nusrat J.',desc:'Bought 8 months ago, barely used. Comes with box and spare ear tips. No scratches.',photos:3,days:12,sold:false},
+  {id:3,title:'Diagnostic Set — Otoscope + Ophthalmoscope',cat:'Diagnostic Set',price:5500,cond:'Good',dist:'Rajshahi',college:'Rajshahi Medical College',seller:'Sajid H.',desc:'Working perfectly, lights tested. Includes case and 3 specula sizes. Batteries not included.',photos:3,days:27,sold:false},
+  {id:4,title:'Half Bones Set + Netter Atlas',cat:'Bones Set',price:8000,cond:'Fair',dist:'Sylhet',college:'Sylhet MAG Osmani Medical College',seller:'Farhana R.',desc:'Half set (upper limb, lower limb, skull). Netter Atlas 7th edition included free. Some pencil marks in atlas.',photos:5,days:5,sold:false},
+  {id:5,title:'Aneroid BP Machine + Stethoscope Combo',cat:'BP Machine',price:2800,cond:'Good',dist:'Dhaka',college:'Sir Salimullah Medical College',seller:'Mehedi K.',desc:'Calibrated recently, accurate readings. Basic stethoscope included.',photos:3,days:18,sold:false},
+  {id:6,title:'MDF Stethoscope (Black Edition)',cat:'Stethoscope',price:4200,cond:'Like New',dist:'Khulna',college:'Khulna Medical College',seller:'Adiba S.',desc:'Sold to a 2nd year student. Great sound quality.',photos:3,days:0,sold:true,review:{stars:5,text:'Met at KMC main gate. Buyer checked everything, smooth and friendly exchange!',by:'Adiba S.'}},
+  {id:7,title:'Complete Diagnostic Set with Case',cat:'Diagnostic Set',price:6800,cond:'Good',dist:'Dhaka',college:'Dhaka Medical College',seller:'Rakib I.',desc:'Sold within a week of posting.',photos:4,days:0,sold:true,review:{stars:4,text:'Exchange done at DMC library entrance. Buyer tested both scopes before paying. Recommended process for everyone!',by:'Rakib I.'}}
+];
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+function openModal(id){$(id).classList.add('open')}
+function closeModal(id){$(id).classList.remove('open')}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+// ---------- auth ----------
+function signup(){
+  const name=$('auName').value.trim(), email=$('auEmail').value.trim();
+  if(!name||!email.includes('@')){$('auErr').style.display='block';return}
+  user={name,email,college:$('auCollege').value.trim()||'—',dist:$('auDist').value};
+  $('auErr').style.display='none';
+  closeModal('authModal');
+  $('loginBtn').style.display='none';$('logoutBtn').style.display='inline-block';$('msgBtn').style.display='inline-block';
+  const chip=$('userChip');chip.style.display='inline-block';chip.textContent='👤 '+name;
+  toast('Welcome, '+name+'! You can now post ads and message sellers.');
+  updateMsgCount();render();
+}
+function logout(){user=null;safetyAcked=false;$('loginBtn').style.display='inline-block';$('logoutBtn').style.display='none';$('msgBtn').style.display='none';$('userChip').style.display='none';toast('Logged out.');render()}
+
+// ---------- tabs & render ----------
+function setTab(t){tab=t;$('tabActive').classList.toggle('active',t==='active');$('tabSold').classList.toggle('active',t==='sold');render()}
+function render(){
+  const q=$('q').value.toLowerCase(), cat=$('fCat').value, dist=$('fDist').value;
+  const items=listings.filter(l=>(tab==='sold')===l.sold)
+    .filter(l=>!q||l.title.toLowerCase().includes(q)||l.desc.toLowerCase().includes(q))
+    .filter(l=>!cat||l.cat===cat).filter(l=>!dist||l.dist===dist);
+  $('empty').style.display=items.length?'none':'block';
+  $('grid').innerHTML=items.map(l=>`
+    <div class="card" onclick="openDetail(${l.id})">
+      <div class="thumb">${l.images&&l.images.length?`<img src="${l.images[l.thumb||0]}" alt="">`:(EMOJI[l.cat]||'🧰')}
+        <span class="photo-count">📷 ${l.photos} photos</span>
+        ${l.sold?'<div class="sold-stamp"><b>SOLD</b></div>':`<span class="expiry">⏳ ${l.days} days left</span>`}
+      </div>
+      <div class="body">
+        <h3>${esc(l.title)}</h3>
+        <div class="price">৳ ${l.price.toLocaleString()}</div>
+        <div><span class="badge">${l.cat}</span><span class="badge">${l.cond}</span></div>
+        <div class="meta">📍 ${l.dist} · ${esc(l.college)}</div>
+        ${l.sold&&l.review?`<div class="review-box"><span class="stars">${'★'.repeat(l.review.stars)}${'☆'.repeat(5-l.review.stars)}</span><br>"${esc(l.review.text)}"<br><i>— ${esc(l.review.by)}</i></div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ---------- detail ----------
+function openDetail(id){
+  const l=listings.find(x=>x.id===id);if(!l)return;
+  pendingDetailId=id;
+  let contactHtml;
+  if(l.sold){contactHtml='';}
+  else if(!user){contactHtml=`<div class="contact-locked">🔒 <b>Login required to message the seller.</b><br><span class="hint">Browsing is free — an account is only needed to buy or sell. Both buyer and seller must have accounts to chat.</span><br><br><button class="btn btn-teal" onclick="closeModal('detailModal');openModal('authModal')">Login / Sign up free</button></div>`;}
+  else if(!safetyAcked){contactHtml=`<div class="contact-locked">🛡️ One quick safety check first.<br><br><button class="btn btn-teal" onclick="openModal('safetyModal')">💬 Message seller</button></div>`;}
+  else if(user.name===l.seller){contactHtml=`<div class="contact-locked">This is your own ad. Replies from buyers appear in 💬 Messages.</div>`;}
+  else{contactHtml=renderThread(l);}
+  $('detailBody').innerHTML=`
+    <button class="close" onclick="closeModal('detailModal')">✕</button>
+    <h2>${esc(l.title)} ${l.sold?'<span style="color:var(--red);font-size:.8em">— SOLD</span>':''}</h2>
+    <div class="detail-photos">${l.images&&l.images.length?l.images.map(s=>`<div class="ph"><img src="${s}" alt=""></div>`).join(''):Array.from({length:Math.min(l.photos,3)},()=>`<div class="ph">${EMOJI[l.cat]}</div>`).join('')}</div>
+    <p class="hint" style="margin-bottom:10px">📷 ${l.photos} photos uploaded by seller (every ad requires at least 3)</p>
+    <dl class="kv">
+      <dt>Price</dt><dd class="price">৳ ${l.price.toLocaleString()}</dd>
+      <dt>Category</dt><dd>${l.cat}</dd>
+      <dt>Condition</dt><dd>${l.cond}</dd>
+      <dt>Location</dt><dd>📍 ${l.dist} — ${esc(l.college)}</dd>
+      <dt>Seller</dt><dd>${esc(l.seller)}</dd>
+      ${l.sold?'':`<dt>Expires in</dt><dd>⏳ ${l.days} days</dd>`}
+    </dl>
+    <p style="font-size:.92rem;line-height:1.6;margin-bottom:14px">${esc(l.desc)}</p>
+    ${l.sold&&l.review?`<div class="review-box"><b>Exchange review:</b> <span class="stars">${'★'.repeat(l.review.stars)}</span><br>"${esc(l.review.text)}" — <i>${esc(l.review.by)}</i></div>`:''}
+    ${contactHtml}
+    ${!l.sold?`<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+       ${user?`<button class="btn btn-danger" onclick="markSold(${l.id})">✓ Mark as Sold (demo: any user)</button>`:''}
+       <button class="btn" style="background:var(--line)" onclick="toast('Report sent to moderators. Thank you for keeping the community safe!')">🚩 Report</button>
+     </div>`:''}
+    <div class="safety-card" style="margin-top:16px"><b>⚠️ Safety reminder</b> Meet in a publicly safe place · inspect before paying · checking is the buyer's own responsibility · MedSwap BD is only a helper.</div>`;
+  openModal('detailModal');
+}
+function ackSafety(){safetyAcked=true;closeModal('safetyModal');openDetail(pendingDetailId);toast('Stay safe — meet publicly and inspect first!')}
+
+// ---------- messaging ----------
+function threadMsgs(listingId, a, b){
+  return messages.filter(m=>m.listingId===listingId&&((m.from===a&&m.to===b)||(m.from===b&&m.to===a)));
+}
+function renderThread(l){
+  const msgs=threadMsgs(l.id,user.name,l.seller);
+  const bubbles=msgs.length?msgs.map(m=>`
+    <div style="display:flex;justify-content:${m.from===user.name?'flex-end':'flex-start'};margin:4px 0">
+      <div style="max-width:75%;padding:8px 12px;border-radius:12px;font-size:.88rem;line-height:1.4;
+        background:${m.from===user.name?'var(--teal)':'#fff'};color:${m.from===user.name?'#fff':'var(--ink)'};
+        border:1px solid var(--line)">${esc(m.text)}<div style="font-size:.68rem;opacity:.7;margin-top:2px">${m.from===user.name?'You':esc(m.from)} · ${m.time}</div></div>
+    </div>`).join('')
+    :`<p class="hint" style="text-align:center;padding:8px 0">No messages yet — say hello and ask your questions. Agree on a public meeting place here.</p>`;
+  return `<div class="contact-locked" style="border-style:solid;text-align:left">
+    <b>💬 Chat with ${esc(l.seller)}</b>
+    <div style="background:var(--bg);border-radius:10px;padding:10px;margin:10px 0;max-height:220px;overflow-y:auto">${bubbles}</div>
+    <div style="display:flex;gap:8px">
+      <input id="msgInput" placeholder="Type a message..." style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:.9rem" onkeydown="if(event.key==='Enter')sendMessage(${l.id})">
+      <button class="btn btn-teal" onclick="sendMessage(${l.id})">Send</button>
+    </div>
+    <p class="hint" style="margin-top:8px">🛡️ Keep the conversation here. Agree to meet in a public place — never share home addresses.</p>
+  </div>`;
+}
+function sendMessage(listingId){
+  const l=listings.find(x=>x.id===listingId);
+  const input=$('msgInput'); const text=input.value.trim();
+  if(!text)return;
+  const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  messages.push({listingId,from:user.name,to:l.seller,text,time});
+  // demo only: simulate a seller reply so you can see how a real conversation looks
+  if(threadMsgs(listingId,user.name,l.seller).length===1){
+    messages.push({listingId,from:l.seller,to:user.name,text:"Hi! Yes, it is still available. We can meet at "+l.college+" main gate — daytime works best for me.",time});
+  }
+  openDetail(listingId); updateMsgCount();
+}
+function updateMsgCount(){
+  if(!user){$('msgCount').textContent='';return}
+  const n=messages.filter(m=>m.to===user.name||m.from===user.name).length;
+  $('msgCount').textContent=n?('('+n+')'):'';
+}
+function openInbox(){
+  const seen={}, convos=[];
+  messages.filter(m=>m.from===user.name||m.to===user.name).forEach(m=>{
+    const other=m.from===user.name?m.to:m.from;
+    const key=m.listingId+'|'+other;
+    if(!seen[key]){seen[key]=true;convos.push({listingId:m.listingId,other})}
+  });
+  const items=convos.length?convos.map(c=>{
+    const l=listings.find(x=>x.id===c.listingId);
+    const last=threadMsgs(c.listingId,user.name,c.other).slice(-1)[0];
+    return `<div class="card" style="margin-bottom:10px" onclick="closeModal('inboxModal');openDetail(${c.listingId})">
+      <div class="body"><h3>💬 ${esc(c.other)} — ${l?esc(l.title):'(deleted ad)'}</h3>
+      <div class="meta">${last?esc(last.text.slice(0,80)):''}</div></div></div>`;
+  }).join(''):'<p class="hint" style="text-align:center;padding:20px 0">No conversations yet. Open any listing and message the seller.</p>';
+  $('inboxBody').innerHTML=`<button class="close" onclick="closeModal('inboxModal')">✕</button><h2>💬 My Messages</h2>${items}`;
+  openModal('inboxModal');
+}
+
+// ---------- posting ----------
+function startPost(){
+  if(!user){openModal('authModal');toast('Please create a free account to post an ad.');return}
+  openModal('postModal');
+}
+let pendingPhotos=[];
+let thumbIdx=0;
+function photoPreview(){
+  const files=Array.from($('pPhotos').files);
+  pendingPhotos=[]; thumbIdx=0;
+  $('phErr').style.display=files.length>0&&files.length<3?'block':'none';
+  if(!files.length){$('phRow').innerHTML='';return}
+  let loaded=0;
+  files.forEach((f,i)=>{
+    const r=new FileReader();
+    r.onload=e=>{pendingPhotos[i]=e.target.result;loaded++;if(loaded===files.length)renderPhotoPicker()};
+    r.readAsDataURL(f);
+  });
+}
+function renderPhotoPicker(){
+  $('phRow').innerHTML=pendingPhotos.map((src,i)=>`
+    <div class="ph ${i===thumbIdx?'ph-cover':''}" onclick="setThumb(${i})" title="Click to make this the cover photo">
+      <img src="${src}" alt="photo ${i+1}">
+      ${i===thumbIdx?'<span class="cover-tag">★ Cover</span>':''}
+    </div>`).join('')
+    +'<p class="hint" style="width:100%">👆 Click a photo to choose it as the cover (the picture buyers see first). The first photo is used automatically if you don\'t choose.</p>';
+}
+function setThumb(i){thumbIdx=i;renderPhotoPicker()}
+function submitPost(){
+  const title=$('pTitle').value.trim(), price=parseInt($('pPrice').value), desc=$('pDesc').value.trim();
+  const nPhotos=$('pPhotos').files.length;
+  if(nPhotos<3){$('phErr').style.display='block'}
+  if(!title||!price||!desc||nPhotos<3||!$('pAgree').checked){$('pErr').style.display='block';return}
+  $('pErr').style.display='none';
+  listings.unshift({id:Date.now(),title,cat:$('pCat').value,price,cond:$('pCond').value,dist:$('pDist').value,college:user.college,seller:user.name,desc,photos:nPhotos,images:pendingPhotos.slice(),thumb:thumbIdx,days:30,sold:false});
+  pendingPhotos=[];thumbIdx=0;$('phRow').innerHTML='';
+  closeModal('postModal');setTab('active');
+  toast('✅ Ad published! It will stay live for 30 days.');
+}
+
+// ---------- sold & review ----------
+function markSold(id){pendingSoldId=id;closeModal('detailModal');openModal('soldModal')}
+function confirmSold(){
+  const l=listings.find(x=>x.id===pendingSoldId);if(!l)return;
+  l.sold=true;l.days=0;
+  l.review={stars:parseInt($('rStars').value),text:$('rText').value.trim()||'Exchange completed.',by:user?user.name:l.seller};
+  closeModal('soldModal');setTab('sold');
+  toast('📦 Archived with review. Thanks for helping the community!');
+}
+
+render();
+</script>
+</body>
+</html>
